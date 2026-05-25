@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Reaction Royale · Live</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bungee&family=Space+Mono:wght@400;700&display=swap');
+  :root{
+    --bg:#0a0e1a; --bg2:#121829; --ink:#f0f4ff; --dim:#6b7694;
+    --accent:#ff2e63; --accent2:#00f5d4; --gold:#ffd23f;
+    --zone:#00f5d4; --line:rgba(255,255,255,0.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,46,99,0.08), transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(0,245,212,0.08), transparent 50%),
+      var(--bg);
+    color:var(--ink); font-family:'Space Mono',monospace; min-height:100vh; overflow-x:hidden;
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:26px 18px 70px;}
+  header{text-align:center;margin-bottom:22px;}
+  h1{
+    font-family:'Bungee',cursive;font-size:clamp(30px,8vw,52px);line-height:.92;letter-spacing:1px;
+    background:linear-gradient(92deg,var(--accent),var(--gold),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 4px 24px rgba(255,46,99,0.25));
+  }
+  .tag{color:var(--dim);font-size:12px;margin-top:8px;letter-spacing:2px;text-transform:uppercase;}
+  .panel{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;}
+  .panel h2{font-family:'Bungee',cursive;font-size:16px;letter-spacing:1px;margin-bottom:14px;color:var(--accent2);}
+  label.fld{display:block;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  input[type=text]{
+    width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);
+    font-family:'Space Mono',monospace;font-size:15px;padding:12px 14px;outline:none;transition:border-color .15s;
+  }
+  input[type=text]:focus{border-color:var(--accent2);}
+  input.code{text-transform:uppercase;letter-spacing:6px;font-size:22px;text-align:center;font-weight:700;}
+  button.btn{
+    font-family:'Space Mono',monospace;font-weight:700;border:none;border-radius:12px;cursor:pointer;
+    padding:14px 20px;font-size:14px;letter-spacing:1px;text-transform:uppercase;transition:transform .1s,filter .15s;width:100%;
+  }
+  button.btn:active{transform:scale(.97);}
+  button.btn:disabled{opacity:.4;cursor:not-allowed;}
+  .btn-ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-top:10px;}
+  .btn-ghost:hover{border-color:var(--accent2);}
+  .btn-go{background:linear-gradient(92deg,var(--accent),#ff6b3d);color:#fff;}
+  .btn-go:hover{filter:brightness(1.1);}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .seg{display:flex;gap:6px;}
+  .seg button{
+    flex:1;background:var(--bg);border:1px solid var(--line);color:var(--dim);border-radius:9px;
+    padding:9px 4px;cursor:pointer;font-family:inherit;font-size:12px;transition:.15s;text-transform:uppercase;letter-spacing:.5px;
+  }
+  .seg button.on{background:var(--accent2);color:#062a26;border-color:var(--accent2);font-weight:700;}
+  .seg button:disabled{cursor:not-allowed;}
+  .codebox{text-align:center;margin:6px 0 4px;}
+  .codebox .lbl{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:2px;}
+  .codebox .big{font-family:'Bungee',cursive;font-size:46px;letter-spacing:8px;color:var(--gold);margin:4px 0;}
+  .copy{font-size:12px;color:var(--accent2);cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:7px 12px;display:inline-block;background:var(--bg);}
+  .roster{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+  .chip{display:flex;align-items:center;gap:7px;font-size:12px;padding:6px 11px;border-radius:20px;background:var(--bg);border:1px solid var(--line);}
+  .chip.dead{opacity:.32;text-decoration:line-through;}
+  .chip.you{border-color:var(--gold);}
+  .chip .dot{width:9px;height:9px;border-radius:50%;}
+  .chip .host{font-size:9px;color:var(--gold);}
+  .hint{color:var(--dim);font-size:12px;text-align:center;margin-top:10px;line-height:1.6;}
+  .err{color:var(--accent);font-size:13px;text-align:center;min-height:18px;margin-top:8px;}
+
+  /* game */
+  #game{display:none;}
+  .hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+  .hud .who{font-family:'Bungee',cursive;font-size:18px;}
+  .hud .meta{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;text-align:right;}
+  .hud .meta b{color:var(--gold);font-size:15px;}
+  .track-wrap{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:16px;height:120px;overflow:hidden;margin-bottom:8px;box-shadow:inset 0 0 40px rgba(0,0,0,.4);}
+  .zone{position:absolute;top:0;bottom:0;background:rgba(0,245,212,.14);border-left:2px solid var(--zone);border-right:2px solid var(--zone);}
+  .zone::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 8px,rgba(0,245,212,.08) 8px,rgba(0,245,212,.08) 16px);}
+  .marker{position:absolute;top:0;bottom:0;width:5px;left:0;background:var(--accent);box-shadow:0 0 18px var(--accent),0 0 4px #fff;border-radius:3px;}
+  .marker.late{background:var(--gold);box-shadow:0 0 18px var(--gold);}
+  .target-btn{
+    width:100%;height:110px;border-radius:16px;cursor:pointer;border:1px solid var(--line);
+    font-family:'Bungee',cursive;font-size:22px;letter-spacing:2px;color:#fff;
+    background:linear-gradient(180deg,#1a2238,#121829);transition:transform .05s,background .1s;
+    user-select:none;text-transform:uppercase;touch-action:manipulation;
+  }
+  .target-btn:active{transform:scale(.985);}
+  .target-btn.armed{background:linear-gradient(180deg,#23304f,#16203a);border-color:var(--accent2);}
+  .target-btn.done{opacity:.6;cursor:default;}
+  .feedback{text-align:center;min-height:30px;margin-top:14px;font-size:15px;font-weight:700;letter-spacing:1px;}
+  .feedback .hit{color:var(--accent2);} .feedback .miss{color:var(--accent);}
+  .countdown{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,14,26,.8);z-index:50;font-family:'Bungee',cursive;font-size:110px;color:var(--accent2);backdrop-filter:blur(4px);}
+
+  #over{display:none;text-align:center;padding:30px 0;}
+  #over .crown{font-size:58px;margin-bottom:8px;}
+  #over .wname{font-family:'Bungee',cursive;font-size:clamp(28px,9vw,52px);background:linear-gradient(92deg,var(--gold),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  #over .sub{color:var(--dim);margin:12px 0 22px;letter-spacing:1px;}
+  .conf{position:fixed;top:-10px;width:9px;height:9px;z-index:60;pointer-events:none;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg);}}
+  .status{position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:11px;color:var(--dim);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Reaction<br>Royale</h1>
+    <div class="tag">Live · click in the zone · last one standing wins</div>
+  </header>
+
+  <!-- HOME -->
+  <div id="home">
+    <div class="panel">
+      <h2>Your name</h2>
+      <input type="text" id="nameInput" placeholder="e.g. Alex" maxlength="14">
+    </div>
+    <div class="panel">
+      <h2>Start a new game</h2>
+      <button class="btn btn-go" id="createBtn">Create a room ▶</button>
+      <div class="hint">You'll get a 4-letter code to share with everyone.</div>
+    </div>
+    <div class="panel">
+      <h2>Join a game</h2>
+      <input type="text" id="codeInput" class="code" placeholder="CODE" maxlength="4">
+      <button class="btn btn-ghost" id="joinBtn">Join room</button>
+    </div>
+    <div class="err" id="homeErr"></div>
+  </div>
+
+  <!-- LOBBY -->
+  <div id="lobby" style="display:none;">
+    <div class="panel">
+      <div class="codebox">
+        <div class="lbl">Room code · share this</div>
+        <div class="big" id="roomCode">----</div>
+        <span class="copy" id="copyBtn">tap to copy link</span>
+      </div>
+    </div>
+    <div class="panel" id="rulesPanel">
+      <h2>Rules</h2>
+      <div class="row">
+        <div>
+          <label class="fld">Lives each</label>
+          <div class="seg" id="livesSeg">
+            <button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button>
+          </div>
+        </div>
+        <div>
+          <label class="fld">Start speed</label>
+          <div class="seg" id="speedSeg">
+            <button data-v="chill">Chill</button><button data-v="normal" class="on">Normal</button><button data-v="brutal">Brutal</button>
+          </div>
+        </div>
+      </div>
+      <div class="hint" id="rulesHint">Only the host can change rules and start.</div>
+    </div>
+    <div class="panel">
+      <h2>Players <span id="pcount" style="color:var(--dim);font-size:13px;"></span></h2>
+      <div class="roster" id="lobbyRoster"></div>
+    </div>
+    <button class="btn btn-go" id="startBtn">Start the battle ▶</button>
+    <div class="hint" id="waitHint" style="display:none;">Waiting for the host to start…</div>
+  </div>
+
+  <!-- GAME -->
+  <div id="game" class="panel">
+    <div class="hud">
+      <div class="who" id="roundLabel">Round 1</div>
+      <div class="meta">Players left <b id="aliveCount">0</b><br><span id="yourLives"></span></div>
+    </div>
+    <div class="track-wrap" id="track">
+      <div class="zone" id="zone"></div>
+      <div class="marker" id="marker"></div>
+    </div>
+    <button class="target-btn" id="targetBtn">Get ready…</button>
+    <div class="feedback" id="feedback"></div>
+    <div class="roster" id="gameRoster"></div>
+  </div>
+
+  <!-- OVER -->
+  <div id="over">
+    <div class="crown">👑</div>
+    <div class="wname" id="winName">—</div>
+    <div class="sub" id="winSub">is the last one standing</div>
+    <button class="btn btn-go" id="againBtn" style="max-width:280px;margin:0 auto;display:none;">Play again ▶</button>
+    <div class="hint" id="againWait" style="display:none;">Waiting for the host to restart…</div>
+  </div>
+</div>
+<div class="status" id="status">connecting…</div>
+
+<script>
+const COLORS=['#ff2e63','#00f5d4','#ffd23f','#9d4edd','#3a86ff','#06d6a0','#fb5607','#ff70a6'];
+let ws, me=null, isHost=false, cfg={lives:2,speed:'normal'}, lastPlayers=[];
+let rd=null, rafId=null, armReceipt=0, clickedThisRound=false;
+
+const $=id=>document.getElementById(id);
+const show=(...ids)=>{['home','lobby','game','over'].forEach(s=>$(s).style.display='none');ids.forEach(i=>$(i).style.display='block');};
+
+// ---- connect ----
+function connect(){
+  const proto = location.protocol==='https:'?'wss':'ws';
+  ws = new WebSocket(`${proto}://${location.host}`);
+  ws.onopen=()=>{ $('status').textContent='connected'; tryAutoJoin(); };
+  ws.onclose=()=>{ $('status').textContent='disconnected — refresh to reconnect'; };
+  ws.onmessage=e=>handle(JSON.parse(e.data));
+}
+function sendMsg(type,p={}){ if(ws&&ws.readyState===1) ws.send(JSON.stringify({type,...p})); }
+
+// auto-join if ?room=CODE in url
+function tryAutoJoin(){
+  const params=new URLSearchParams(location.search);
+  const code=params.get('room');
+  if(code){ $('codeInput').value=code.toUpperCase(); }
+}
+
+// ---- home actions ----
+$('createBtn').onclick=()=>{
+  const name=$('nameInput').value.trim()||'Player';
+  sendMsg('create',{name});
+};
+$('joinBtn').onclick=()=>{
+  const name=$('nameInput').value.trim()||'Player';
+  const code=$('codeInput').value.trim().toUpperCase();
+  if(code.length<4){ $('homeErr').textContent='Enter the 4-letter code.'; return; }
+  sendMsg('join',{name,code});
+};
+$('codeInput').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase();});
+
+// ---- lobby controls (host) ----
+function wireSeg(segId,key){
+  $(segId).querySelectorAll('button').forEach(b=>{
+    b.onclick=()=>{ if(!isHost) return;
+      sendMsg('config',{[key]:key==='lives'?+b.dataset.v:b.dataset.v}); };
+  });
+}
+wireSeg('livesSeg','lives'); wireSeg('speedSeg','speed');
+$('startBtn').onclick=()=>{ if(isHost) sendMsg('start'); };
+$('againBtn').onclick=()=>{ if(isHost) sendMsg('playAgain'); };
+$('copyBtn').onclick=()=>{
+  const link=`${location.origin}${location.pathname}?room=${$('roomCode').textContent}`;
+  navigator.clipboard?.writeText(link).then(()=>{ $('copyBtn').textContent='link copied!'; setTimeout(()=>$('copyBtn').textContent='tap to copy link',1500); });
+};
+
+// ---- message handling ----
+function handle(m){
+  switch(m.type){
+    case 'joined':
+      me=m.you; isHost=(m.hostId===me); cfg=m.cfg;
+      renderLobby(m); show('lobby'); break;
+    case 'lobby':
+      isHost=(m.hostId===me); cfg=m.cfg; renderLobby(m); show('lobby'); break;
+    case 'errorMsg':
+      $('homeErr').textContent=m.message; break;
+    case 'gameStart':
+      lastPlayers=m.players; clickedThisRound=false; show('game'); break;
+    case 'roundIntro':
+      onRoundIntro(m); break;
+    case 'arm':
+      onArm(m); break;
+    case 'roundResult':
+      onRoundResult(m); break;
+    case 'playerLeft':
+      lastPlayers=m.players; isHost=(m.hostId===me); renderGameRoster(); break;
+    case 'gameOver':
+      onGameOver(m); break;
+  }
+}
+
+function renderLobby(m){
+  lastPlayers=m.players;
+  $('roomCode').textContent=m.code;
+  // reflect cfg
+  $('livesSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===cfg.lives));
+  $('speedSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cfg.speed));
+  $('livesSeg').querySelectorAll('button').forEach(b=>b.disabled=!isHost);
+  $('speedSeg').querySelectorAll('button').forEach(b=>b.disabled=!isHost);
+  $('startBtn').style.display=isHost?'block':'none';
+  $('waitHint').style.display=isHost?'none':'block';
+  $('rulesHint').textContent=isHost?'Tap to set the rules, then start.':'Only the host can change rules and start.';
+  $('startBtn').disabled=m.players.length<2;
+  $('pcount').textContent=`(${m.players.length})`;
+  const r=$('lobbyRoster'); r.innerHTML='';
+  m.players.forEach(p=>{
+    const c=document.createElement('div');
+    c.className='chip'+(p.id===me?' you':'');
+    c.innerHTML=`<span class="dot" style="background:${p.color}"></span>${p.name}${p.isHost?' <span class="host">HOST</span>':''}`;
+    r.appendChild(c);
+  });
+}
+
+// ---- gameplay ----
+function onRoundIntro(m){
+  rd={ zoneLeft:m.zoneLeft, zoneWidth:m.zoneWidth, duration:m.duration };
+  lastPlayers=m.players;
+  clickedThisRound=false;
+  $('roundLabel').textContent='Round '+m.round;
+  $('aliveCount').textContent=m.players.filter(p=>p.alive).length;
+  const mine=m.players.find(p=>p.id===me);
+  $('yourLives').innerHTML = mine && mine.alive ? ('♥ '.repeat(mine.lives)) : 'spectating';
+  $('feedback').innerHTML='';
+  // place zone
+  $('zone').style.left=(m.zoneLeft*100)+'%';
+  $('zone').style.width=(m.zoneWidth*100)+'%';
+  $('marker').style.left='0px';
+  $('marker').classList.remove('late');
+  const btn=$('targetBtn');
+  btn.className='target-btn'; btn.textContent='Get ready…'; btn.onpointerdown=null;
+  renderGameRoster();
+  // local 3-2-1 countdown (server arms ~2.4s later)
+  runCountdown();
+}
+
+function runCountdown(){
+  const c=document.createElement('div'); c.className='countdown'; document.body.appendChild(c);
+  let n=3; c.textContent=n;
+  const iv=setInterval(()=>{ n--;
+    if(n===0)c.textContent='GO'; else if(n<0){clearInterval(iv);c.remove();} else c.textContent=n;
+  },600);
+}
+
+function onArm(m){
+  const mine=lastPlayers.find(p=>p.id===me);
+  if(!(mine&&mine.alive)){ // spectator: just watch the marker
+    animateMarker(m.duration,null); return;
+  }
+  armReceipt=performance.now();
+  const btn=$('targetBtn');
+  btn.className='target-btn armed';
+  btn.textContent='CLICK IN THE ZONE!';
+  const press=ev=>{
+    if(clickedThisRound) return;
+    ev.preventDefault();
+    clickedThisRound=true;
+    const elapsed=(ev.timeStamp||performance.now())-armReceipt;
+    sendMsg('click',{elapsed});
+    btn.className='target-btn done'; btn.textContent='Locked in';
+    btn.onpointerdown=null;
+  };
+  btn.onpointerdown=press;
+  animateMarker(m.duration,btn);
+}
+
+function animateMarker(duration,btn){
+  const track=$('track'), marker=$('marker');
+  const travel=track.clientWidth-marker.offsetWidth;
+  const start=performance.now();
+  cancelAnimationFrame(rafId);
+  function frame(now){
+    const t=Math.min(1,(now-start)/duration);
+    if(t>0.78) marker.classList.add('late');
+    marker.style.left=(t*travel)+'px';
+    if(t<1) rafId=requestAnimationFrame(frame);
+    else if(btn && !clickedThisRound){
+      btn.className='target-btn done'; btn.textContent='Time!';
+    }
+  }
+  rafId=requestAnimationFrame(frame);
+}
+
+function onRoundResult(m){
+  cancelAnimationFrame(rafId);
+  lastPlayers=m.players;
+  $('aliveCount').textContent=m.players.filter(p=>p.alive).length;
+  const mineRes=m.results.find(r=>r.id===me);
+  if(mineRes){
+    $('feedback').innerHTML = mineRes.hit
+      ? `<span class="hit">✓ ${mineRes.msg}</span>`
+      : `<span class="miss">✗ ${mineRes.msg}${mineRes.eliminated?' — ELIMINATED':' (−1 life)'}</span>`;
+    const mine=m.players.find(p=>p.id===me);
+    $('yourLives').innerHTML = mine && mine.alive ? ('♥ '.repeat(mine.lives)) : 'eliminated';
+  }
+  renderGameRoster();
+}
+
+function renderGameRoster(){
+  const r=$('gameRoster'); r.innerHTML='';
+  lastPlayers.forEach(p=>{
+    const c=document.createElement('div');
+    c.className='chip'+(p.alive?'':' dead')+(p.id===me?' you':'');
+    const hearts=p.alive?' '+'♥'.repeat(p.lives):'';
+    c.innerHTML=`<span class="dot" style="background:${p.color}"></span>${p.name}<span style="color:${p.color}">${hearts}</span>`;
+    r.appendChild(c);
+  });
+}
+
+function onGameOver(m){
+  cancelAnimationFrame(rafId);
+  show('over');
+  if(m.winner){
+    $('winName').textContent=m.winner.name;
+    $('winName').style.background=`linear-gradient(92deg, ${m.winner.color}, var(--accent2))`;
+    $('winName').style.webkitBackgroundClip='text';
+    $('winName').style.backgroundClip='text';
+    $('winSub').textContent = m.winner.id===me ? 'YOU WIN! 🎉' : 'is the last one standing';
+    confetti();
+  }
+  $('againBtn').style.display=isHost?'block':'none';
+  $('againWait').style.display=isHost?'none':'block';
+}
+
+function confetti(){
+  for(let i=0;i<90;i++){
+    const c=document.createElement('div'); c.className='conf';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=COLORS[i%COLORS.length];
+    c.style.animation=`fall ${1.5+Math.random()*2}s linear ${Math.random()*0.6}s forwards`;
+    if(Math.random()>0.5) c.style.borderRadius='50%';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4500);
+  }
+}
+
+connect();
+</script>
+</body>
+</html>

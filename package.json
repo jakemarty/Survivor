@@ -1,0 +1,17 @@
+{
+  "name": "reaction-royale-live",
+  "version": "1.0.0",
+  "description": "Live multiplayer reaction-elimination party game",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0"
+  }
+}
